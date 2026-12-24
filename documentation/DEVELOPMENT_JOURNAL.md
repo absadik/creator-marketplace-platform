@@ -1,0 +1,65 @@
+# DEVELOPMENT JOURNAL
+
+## Project
+Managed Advertising and Creator Platform
+
+## Repository
+absadik/creator-marketplace-platform
+
+## Journal Purpose
+Record project decisions, completed work, files changed, test results, unresolved issues and the exact next development task.
+
+## Development Rules
+- Build complete, integrated functionality.
+- Do not repeat completed work unnecessarily.
+- Do not introduce active AI functionality in Phase 1.
+- Provide complete files when supplying code.
+- If a file is too long, divide it into sequential blocks belonging to the same file.
+- Test features before marking them complete.
+- Never claim an untested feature works.
+- Never expose passwords, API keys or private credentials.
+- Keep one organised project repository.
+- Record important changes and decisions.
+
+## Entry 001 — Project Creation
+Date: 24 December 2026
+
+Completed:
+- Created private GitHub repository.
+- Created README.md.
+- Documented initial business purpose and principles.
+
+Repository:
+https://github.com/absadik/creator-marketplace-platform
+
+## Entry 002 — Product Requirements
+Date: 24 December 2026
+
+Completed:
+- Created documentation/PRODUCT_REQUIREMENTS.md.
+- Defined user roles and main platform modules.
+- Documented campaign and creator workflows.
+- Established contract and financial requirements.
+- Defined human-operated customer support.
+- Excluded active AI features from Phase 1.
+- Established security, privacy and testing requirements.
+
+## Current Project Status
+Stage: Technical architecture and database planning.
+
+No production application functionality has been implemented yet.
+
+## Outstanding Work
+1. Finalise application architecture.
+2. Define database entities and relationships.
+3. Define permissions and access-control matrix.
+4. Define API structure.
+5. Establish project folder structure.
+6. Set up development environment.
+7. Implement and test the application foundation.
+
+## Next Action
+Prepare and review the technical architecture document before creating the database and application code.
+
+## Update Policy
+Add a new dated journal entry whenever a significant task, decision, implementation, test or issue is completed. Keep previous entries intact.

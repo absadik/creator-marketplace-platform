@@ -1,9 +1,12 @@
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.v1.health import router as health_router
+
 app = FastAPI(
     title="Creator Marketplace API",
-    description="Backend API for the managed creator advertising marketplace.",
+    description="Backend API for the Creator Marketplace Platform",
     version="0.1.0",
 )
 
@@ -15,18 +18,21 @@ app.add_middleware(
     allow_headers=["Authorization", "Content-Type"],
 )
 
-@app.get("/health", tags=["Health"])
-async def health_check():
-    return {
-        "status": "ok",
-        "service": "creator-marketplace-api",
-        "version": "0.1.0",
-    }
+app.include_router(health_router, prefix="/api/v1")
 
-@app.get("/", tags=["Root"])
+
+@app.get("/")
 async def root():
     return {
-        "message": "Creator Marketplace API is running.",
-        "docs": "/docs",
+        "message": "Creator Marketplace API",
+        "status": "running",
+    }
+
+
+@app.get("/health")
+async def health_check():
+    return {
+        "status": "healthy",
+        "service": "Creator Marketplace API",
     }
     

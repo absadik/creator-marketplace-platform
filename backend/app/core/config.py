@@ -8,8 +8,10 @@ class Settings(BaseSettings):
     app_name: str = "Creator Marketplace API"
     app_version: str = "0.1.0"
     environment: str = "development"
+
     supabase_url: str = ""
     supabase_service_role_key: str = ""
+    supabase_anon_key: str = ""
 
     model_config = SettingsConfigDict(
         env_file=".env",

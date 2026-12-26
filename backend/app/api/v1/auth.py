@@ -1,11 +1,12 @@
 
-from fastapi import APIRouter, HTTPException, status
-from pydantic import ValidationError
+from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 from app.core.supabase import get_supabase_client
 from app.schemas.auth import RegisterRequest, LoginRequest
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
@@ -81,5 +82,40 @@ async def login_user(payload: LoginRequest):
         raise HTTPException(
             status_code=401,
             detail="Login failed. Check your email and password.",
+        )
+
+
+@router.get("/me")
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+):
+    if credentials is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication token is required.",
+        )
+
+    try:
+        supabase = get_supabase_client()
+        response = supabase.auth.get_user(credentials.credentials)
+
+        if response.user is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired authentication token.",
+            )
+
+        return {
+            "id": response.user.id,
+            "email": response.user.email,
+            "user_metadata": response.user.user_metadata,
+        }
+
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not verify authentication token.",
         )
         

@@ -1,9 +1,12 @@
+import logging
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 from app.core.supabase_auth import get_supabase_auth_client
 from app.schemas.auth import RegisterRequest, LoginRequest
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -32,7 +35,10 @@ async def register_user(payload: RegisterRequest):
             )
 
         return {
-            "message": "Registration successful. Check your email if confirmation is required.",
+            "message": (
+                "Registration successful. Check your email "
+                "if confirmation is required."
+            ),
             "user": {
                 "id": response.user.id,
                 "email": response.user.email,
@@ -42,10 +48,17 @@ async def register_user(payload: RegisterRequest):
 
     except HTTPException:
         raise
-    except Exception:
+
+    except Exception as exc:
+        logger.error(
+            "Registration failed. Error type: %s. Details: %s",
+            type(exc).__name__,
+            str(exc),
+        )
+
         raise HTTPException(
             status_code=400,
-            detail="Registration failed. Please check your details and try again.",
+            detail="Registration failed. Check Render logs for diagnostic details.",
         )
 
 
@@ -78,10 +91,17 @@ async def login_user(payload: LoginRequest):
 
     except HTTPException:
         raise
-    except Exception:
+
+    except Exception as exc:
+        logger.error(
+            "Login failed. Error type: %s. Details: %s",
+            type(exc).__name__,
+            str(exc),
+        )
+
         raise HTTPException(
             status_code=401,
-            detail="Login failed. Check your email and password.",
+            detail="Login failed. Check Render logs for diagnostic details.",
         )
 
 
@@ -113,7 +133,14 @@ async def get_current_user(
 
     except HTTPException:
         raise
-    except Exception:
+
+    except Exception as exc:
+        logger.error(
+            "User verification failed. Error type: %s. Details: %s",
+            type(exc).__name__,
+            str(exc),
+        )
+
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not verify authentication token.",

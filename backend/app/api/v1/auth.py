@@ -1,8 +1,8 @@
 
-from fastapi import APIRouter, HTTPException, status, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
-from app.core.supabase import get_supabase_client
+from app.core.supabase_auth import get_supabase_auth_client
 from app.schemas.auth import RegisterRequest, LoginRequest
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -12,7 +12,7 @@ bearer_scheme = HTTPBearer(auto_error=False)
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 async def register_user(payload: RegisterRequest):
     try:
-        supabase = get_supabase_client()
+        supabase = get_supabase_auth_client()
 
         response = supabase.auth.sign_up({
             "email": payload.email,
@@ -52,7 +52,7 @@ async def register_user(payload: RegisterRequest):
 @router.post("/login")
 async def login_user(payload: LoginRequest):
     try:
-        supabase = get_supabase_client()
+        supabase = get_supabase_auth_client()
 
         response = supabase.auth.sign_in_with_password({
             "email": payload.email,
@@ -96,7 +96,7 @@ async def get_current_user(
         )
 
     try:
-        supabase = get_supabase_client()
+        supabase = get_supabase_auth_client()
         response = supabase.auth.get_user(credentials.credentials)
 
         if response.user is None:

@@ -63,3 +63,17 @@ Prepare and review the technical architecture document before creating the datab
 
 ## Update Policy
 Add a new dated journal entry whenever a significant task, decision, implementation, test or issue is completed. Keep previous entries intact.
+
+## Entry 003 — Identity foundation (Update 001)
+Date: 29 December 2026
+
+Found: registration created no profiles row; /auth/me returned user-editable
+metadata; one auth client was shared by all requests; ZIP installer could not
+detect uploaded ZIPs.
+
+Changed: migration 001 (profile sync), database-backed /auth/me, per-request
+auth client, safer errors, frontend auth types.
+
+Tested: see UPDATE_001.md. Not yet verified on Supabase or Render.
+
+Next: apply migration, deploy, run live register/login/me test.

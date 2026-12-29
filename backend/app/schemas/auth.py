@@ -19,6 +19,6 @@ class LoginRequest(BaseModel):
 class UserProfileResponse(BaseModel):
     id: str
     full_name: str
-    email: EmailStr
-    account_type: Literal["advertiser", "creator", "admin"]
-  
+    email: str | None = None
+    account_type: Literal["advertiser", "creator", "support", "admin"] | None = None
+    account_status: Literal["pending", "active", "suspended", "closed"]

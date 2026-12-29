@@ -27,12 +27,19 @@ export interface UserProfile {
   id: string;
   full_name: string;
   email: string;
-  account_type: "advertiser" | "creator" | "admin";
+  account_type: AccountType | "support" | "admin" | null;
+  account_status: "pending" | "active" | "suspended" | "closed";
 }
 
 export interface LoginResponse {
   access_token: string;
+  refresh_token: string;
   token_type: string;
+  message: string;
+  user: {
+    id: string;
+    email: string;
+  };
 }
 
 export function registerUser(data: RegisterData) {

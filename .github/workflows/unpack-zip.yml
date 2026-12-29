@@ -1,0 +1,136 @@
+
+name: ZIP Auto Installer
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**.zip'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zip-auto-installer
+  cancel-in-progress: false
+
+jobs:
+  extract-and-install:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Safely extract uploaded ZIP packages
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import stat
+          import zipfile
+          from pathlib import Path, PurePosixPath
+
+          root = Path.cwd().resolve()
+          event_path = Path(os.environ["GITHUB_EVENT_PATH"])
+          event = json.loads(event_path.read_text())
+
+          archives = set()
+          for commit in event.get("commits", []):
+              for key in ("added", "modified"):
+                  for name in commit.get(key, []):
+                      if name.lower().endswith(".zip"):
+                          archives.add(name)
+
+          if not archives:
+              raise SystemExit("No newly added or modified ZIP files found.")
+
+          max_files = 500
+          max_total_size = 100 * 1024 * 1024
+          installed = 0
+          total_size = 0
+
+          for archive_name in sorted(archives):
+              archive_path = (root / archive_name).resolve()
+
+              if not archive_path.is_relative_to(root):
+                  raise SystemExit("Unsafe archive path rejected.")
+
+              if not archive_path.is_file():
+                  print(f"Skipping missing archive: {archive_name}")
+                  continue
+
+              print(f"Installing: {archive_name}")
+
+              with zipfile.ZipFile(archive_path) as archive:
+                  entries = archive.infolist()
+
+                  if len(entries) > max_files:
+                      raise SystemExit("ZIP contains too many entries.")
+
+                  for entry in entries:
+                      name = entry.filename.replace("\\", "/")
+                      path = PurePosixPath(name)
+
+                      if path.is_absolute() or ".." in path.parts:
+                          raise SystemExit(f"Unsafe ZIP path rejected: {name}")
+
+                      if not path.parts or path.parts[0] == ".git":
+                          raise SystemExit(f"Protected path rejected: {name}")
+
+                      if path.as_posix() == ".github/workflows/unpack-zip.yml":
+                          raise SystemExit("ZIP cannot replace the installer.")
+
+                      mode = entry.external_attr >> 16
+                      if stat.S_ISLNK(mode):
+                          raise SystemExit(f"Symbolic link rejected: {name}")
+
+                      if entry.is_dir():
+                          continue
+
+                      total_size += entry.file_size
+                      if total_size > max_total_size:
+                          raise SystemExit("ZIP extraction size limit exceeded.")
+
+                      destination = root.joinpath(*path.parts).resolve()
+                      if not destination.is_relative_to(root):
+                          raise SystemExit(f"Unsafe destination rejected: {name}")
+
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      with archive.open(entry) as source:
+                          with destination.open("wb") as target:
+                              while True:
+                                  chunk = source.read(1024 * 1024)
+                                  if not chunk:
+                                      break
+                                  target.write(chunk)
+
+                      installed += 1
+
+          if installed == 0:
+              raise SystemExit("No files were installed.")
+
+          print(f"Successfully extracted {installed} files.")
+          PY
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit."
+          else
+            git commit -m "Install files from uploaded ZIP package"
+            git push
+          fi
+          

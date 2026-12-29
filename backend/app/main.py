@@ -1,19 +1,27 @@
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core.config import get_settings
 from app.api.v1.health import router as health_router
 from app.api.v1.auth import router as auth_router
 
+settings = get_settings()
+
+allowed_origins = [
+    origin.strip().rstrip("/")
+    for origin in settings.frontend_origins.split(",")
+    if origin.strip()
+]
+
 app = FastAPI(
-    title="Creator Marketplace API",
+    title=settings.app_name,
     description="Backend API for the Creator Marketplace Platform",
-    version="0.1.0",
+    version=settings.app_version,
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[],
+    allow_origins=allowed_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
@@ -37,4 +45,3 @@ async def health_check():
         "status": "healthy",
         "service": "Creator Marketplace API",
     }
-    

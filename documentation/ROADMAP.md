@@ -1,8 +1,8 @@
 # Roadmap (updated 29 December 2026)
 1. Identity: profile sync, trusted /me (Update 001, awaiting live verification)
 2. CI, pinned dependencies, rate limiting, password recovery, staff MFA
-3. Frontend: router, register/login/logout, session, protected pages; deploy it;
-   replace alert buttons and sample campaign figures
+3. Frontend account screens built (deploy and live test pending)
+   Sample campaign card is labelled as an illustration
 4. Advertiser organisations and creator profiles (add celebrity, radio, TV types,
    pricing, availability, portfolio)
 5. Verification and admin dashboard, audit logging

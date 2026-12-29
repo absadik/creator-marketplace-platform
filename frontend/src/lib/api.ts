@@ -9,6 +9,12 @@ type ApiOptions = {
   token?: string;
 };
 
+export class ApiError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 export async function apiRequest<T>(
   endpoint: string,
   options: ApiOptions = {}
@@ -25,17 +31,25 @@ export async function apiRequest<T>(
     headers.Authorization = `Bearer ${options.token}`;
   }
 
-  const response = await fetch(
-    `${API_BASE_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`,
-    {
-      method: options.method || "GET",
-      headers,
-      body:
-        options.body !== undefined
-          ? JSON.stringify(options.body)
-          : undefined,
-    }
-  );
+  let response: Response;
+  try {
+    response = await fetch(
+      `${API_BASE_URL}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`,
+      {
+        method: options.method || "GET",
+        headers,
+        body:
+          options.body !== undefined
+            ? JSON.stringify(options.body)
+            : undefined,
+      }
+    );
+  } catch {
+    throw new ApiError(
+      "We could not reach the server. Check your connection and try again in a minute.",
+      0
+    );
+  }
 
   const contentType = response.headers.get("content-type") || "";
 
@@ -44,12 +58,16 @@ export async function apiRequest<T>(
     : await response.text();
 
   if (!response.ok) {
+    // FastAPI sends a string for our errors and a list for validation errors.
+    const detail = (data as { detail?: unknown } | null)?.detail;
     const message =
-      typeof data === "object" && data !== null && "detail" in data
-        ? String(data.detail)
-        : `API request failed with status ${response.status}`;
+      typeof detail === "string"
+        ? detail
+        : response.status === 422
+          ? "Please check the details you entered."
+          : "Something went wrong. Please try again.";
 
-    throw new Error(message);
+    throw new ApiError(message, response.status);
   }
 
   return data as T;

@@ -77,3 +77,16 @@ auth client, safer errors, frontend auth types.
 Tested: see UPDATE_001.md. Not yet verified on Supabase or Render.
 
 Next: apply migration, deploy, run live register/login/me test.
+
+## Entry 004 — Account screens (Update 002)
+Date: 29 December 2026
+
+Added register, login and dashboard pages, hash routing, tab-only session,
+working mobile menu, readable API errors. CI and Render now both use Python 3.14.
+
+Tested: 12 browser checks at phone width against a mock API (icons stubbed).
+Not yet verified: the deployed site against the live backend.
+
+Known limits: no password recovery; sessions end when the access token expires.
+
+Next: deploy frontend as a Render static site, set FRONTEND_ORIGINS, live test.

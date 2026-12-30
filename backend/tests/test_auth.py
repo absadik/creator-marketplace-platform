@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api.v1 import auth
-from app.core import security
+from app.core import rate_limit, security
 from app.main import app
 
 http = TestClient(app)
@@ -41,6 +41,11 @@ class FakeClient:
 
     def execute(self):
         return NS(data=self.rows)
+
+
+@pytest.fixture(autouse=True)
+def fresh_limits():
+    rate_limit.reset()
 
 
 def use(monkeypatch, fake):
@@ -88,3 +93,32 @@ def test_login_errors(monkeypatch, error, expected):
     response = http.post("/api/v1/auth/login",
                          json={"email": "t@example.com", "password": "password123"})
     assert response.status_code == expected
+
+
+def login(email="t@example.com", ip="1.1.1.1"):
+    return http.post("/api/v1/auth/login",
+                     json={"email": email, "password": "password123"},
+                     headers={"cf-connecting-ip": ip})
+
+
+def test_login_limited_per_email_even_from_new_addresses(monkeypatch):
+    use(monkeypatch, FakeClient(error=AuthError(400)))
+    for n in range(10):
+        assert login(ip=f"10.0.0.{n}").status_code == 401
+    blocked = login(email="T@example.com", ip="10.0.1.1")
+    assert blocked.status_code == 429
+    assert int(blocked.headers["retry-after"]) > 0
+
+
+def test_login_limited_per_address(monkeypatch):
+    use(monkeypatch, FakeClient(error=AuthError(400)))
+    for n in range(30):
+        assert login(email=f"u{n}@example.com").status_code == 401
+    assert login(email="other@example.com").status_code == 429
+    assert login(email="other@example.com", ip="2.2.2.2").status_code == 401
+
+
+def test_security_headers():
+    response = http.get("/api/v1/auth/me")
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["cache-control"] == "no-store"

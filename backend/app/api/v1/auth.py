@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
+from app.core import rate_limit
 from app.core.security import UNAVAILABLE, get_current_profile, log_failure
 from app.core.supabase_auth import get_supabase_auth_client
 from app.schemas.auth import LoginRequest, RegisterRequest, UserProfileResponse
@@ -13,7 +14,8 @@ TOO_MANY = "Too many attempts. Please wait and try again."
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
-def register_user(payload: RegisterRequest):
+def register_user(payload: RegisterRequest, request: Request):
+    rate_limit.check(f"register:{rate_limit.client_ip(request)}", 10)
     try:
         response = get_supabase_auth_client().auth.sign_up({
             "email": payload.email,
@@ -45,7 +47,9 @@ def register_user(payload: RegisterRequest):
 
 
 @router.post("/login")
-def login_user(payload: LoginRequest):
+def login_user(payload: LoginRequest, request: Request):
+    rate_limit.check(f"login-ip:{rate_limit.client_ip(request)}", 30)
+    rate_limit.check(f"login-email:{payload.email.lower()}", 10)
     try:
         response = get_supabase_auth_client().auth.sign_in_with_password({
             "email": payload.email,

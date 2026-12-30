@@ -90,3 +90,15 @@ Not yet verified: the deployed site against the live backend.
 Known limits: no password recovery; sessions end when the access token expires.
 
 Next: deploy frontend as a Render static site, set FRONTEND_ORIGINS, live test.
+
+## Entry 005 — Safety package (Update 003)
+Date: 30 December 2026
+
+Changed: login and registration rate limits, security headers, pinned direct
+Python packages, website lock file, removed the ZIP installer and unused ZIP,
+installed SECURITY.md, CodeQL, dependency review and Dependabot files.
+
+The repository is public by the owner's decision.
+
+Known limits: rate limits are per server process and reset on restart.
+Indirect Python packages are not pinned.

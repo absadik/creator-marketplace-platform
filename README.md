@@ -82,9 +82,11 @@ Final technology and hosting decisions will be documented before implementation.
 
 ## Project Status
 
-Current stage: Project foundation and technical planning.
+Built: registration, login, a basic account dashboard and login protection.
 
-No production application functionality has been implemented yet.
+Not built yet: profiles, admin dashboard, campaigns, agreements, payments and support.
+
+See `documentation/ROADMAP.md`. Changes go to a branch and are merged after checks pass.
 
 ## Development Journal
 

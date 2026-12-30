@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     # Comma-separated list of trusted frontend origins.
     frontend_origins: str = ""
 
+    # Our own deployed website. Always allowed, so a missing or mistyped
+    # FRONTEND_ORIGINS cannot lock it out. Not secret.
+    site_origin: str = "https://creator-marketplace-platform-1.onrender.com"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

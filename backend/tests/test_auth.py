@@ -122,3 +122,23 @@ def test_security_headers():
     response = http.get("/api/v1/auth/me")
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["cache-control"] == "no-store"
+
+
+def preflight(origin):
+    return http.options("/api/v1/auth/register", headers={
+        "Origin": origin,
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type",
+    })
+
+
+def test_our_website_is_allowed():
+    site = "https://creator-marketplace-platform-1.onrender.com"
+    response = preflight(site)
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == site
+
+
+def test_other_websites_are_refused():
+    response = preflight("https://evil.example.com")
+    assert "access-control-allow-origin" not in response.headers

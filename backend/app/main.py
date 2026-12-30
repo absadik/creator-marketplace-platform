@@ -9,7 +9,7 @@ settings = get_settings()
 
 allowed_origins = [
     origin.strip().rstrip("/")
-    for origin in settings.frontend_origins.split(",")
+    for origin in f"{settings.site_origin},{settings.frontend_origins}".split(",")
     if origin.strip()
 ]
 

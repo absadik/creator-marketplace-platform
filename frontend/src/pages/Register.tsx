@@ -10,6 +10,7 @@ export default function Register({ params }: { params: URLSearchParams }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState("");
+  const [needsEmail, setNeedsEmail] = useState(true);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -18,17 +19,27 @@ export default function Register({ params }: { params: URLSearchParams }) {
     setBusy(true);
     setError("");
     try {
-      await registerUser({
+      const result = await registerUser({
         full_name: String(form.get("full_name")).trim(),
         email,
         password: String(form.get("password")),
         account_type: accountType,
       });
+      setNeedsEmail(result.email_confirmation_required !== false);
       setSentTo(email);
     } catch (problem) {
       setError((problem as Error).message);
     }
     setBusy(false);
+  }
+
+  if (sentTo && !needsEmail) {
+    return (
+      <AuthLayout title="Account created" intro={sentTo}>
+        <p className="notice success">You can log in now.</p>
+        <a className="primary-button" href="#/login">Go to log in</a>
+      </AuthLayout>
+    );
   }
 
   if (sentTo) {
